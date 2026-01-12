@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMF Dokan - Admin Panel</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+        
+        body {
+            background: #f5f7fa;
+            overflow-x: hidden;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, #1B5E20 0%, #2E7D32 100%);
+            color: white;
+            min-height: 100vh;
+            position: fixed;
+            width: 260px;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .sidebar.collapsed {
+            width: 70px;
+        }
+        
+        .main-content {
+            margin-left: 260px;
+            transition: all 0.3s;
+        }
+        
+        .main-content.expanded {
+            margin-left: 70px;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 12px 20px;
+            margin: 5px 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .sidebar .nav-link i {
+            width: 30px;
+            text-align: center;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .btn-cmf {
+            background: linear-gradient(135deg, #1B5E20 0%, #4CAF50 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .btn-cmf:hover {
+            background: linear-gradient(135deg, #2E7D32 0%, #66BB6A 100%);
+            color: white;
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .product-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .modal-lg-custom {
+            max-width: 900px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar .nav-text {
+                display: none;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold text-success">CMF Dokan Admin</h2>
+                <p class="text-muted">দোকান ব্যবস্থাপনা সিস্টেম</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">ইউজারনেম</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input type="text" class="form-control" id="username" placeholder="admin" required>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">পাসওয়ার্ড</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                    <label class="form-check-label">মনে রাখুন</label>
+                </div>
+                
+                <button type="submit" class="btn btn-cmf w-100">
+                    <i class="fas fa-sign-in-alt me-2"></i> লগইন করুন
+                </button>
+                
+                <div class="mt-3 text-center">
+                    <small class="text-muted">ডিফল্ট: admin / 12345</small>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Admin Panel (Initially Hidden) -->
+    <div id="adminPanel" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header p-4 border-bottom">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white text-success p-2 rounded me-3">
+                        <i class="fas fa-store fa-lg"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0">CMF Dokan</h5>
+                        <small class="text-white-50">Admin Panel</small>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-light mt-3 w-100" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i> মেনু টগল
+                </button>
+            </div>
+            
+            <ul class="nav flex-column mt-3">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" onclick="showDashboard()">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span class="nav-text">ড্যাশবোর্ড</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showProducts()">
+                        <i class="fas fa-box"></i>
+                        <span class="nav-text">পণ্য ব্যবস্থাপনা</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showOrders()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="nav-text">অর্ডার ব্যবস্থাপনা</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showCustomers()">
+                        <i class="fas fa-users"></i>
+                        <span class="nav-text">গ্রাহক ব্যবস্থাপনা</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showInventory()">
+                        <i class="fas fa-warehouse"></i>
+                        <span class="nav-text">স্টক ব্যবস্থাপনা</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showReports()">
+                        <i class="fas fa-chart-bar"></i>
+                        <span class="nav-text">রিপোর্ট</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" onclick="showSettings()">
+                        <i class="fas fa-cog"></i>
+                        <span class="nav-text">সেটিংস</span>
+                    </a>
+                </li>
+                <li class="nav-item mt-5">
+                    <a class="nav-link text-danger" href="#" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="nav-text">লগআউট</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Top Navigation -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+                <div class="container-fluid">
+                    <button class="btn btn-sm" onclick="toggleSidebar()">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                    
+                    <div class="d-flex align-items-center">
+                        <div class="dropdown me-3">
+                            <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-bell"></i>
+                                <span class="badge bg-danger">3</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <h6 class="dropdown-header">নোটিফিকেশন</h6>
+                                <a class="dropdown-item" href="#">নতুন অর্ডার #ORD-123</a>
+                                <a class="dropdown-item" href="#">স্টক কম: গ্যালাক্সি S23</a>
+                                <a class="dropdown-item" href="#">টুডে's বিক্রয়: ৳45,000</a>
+                            </div>
+                        </div>
+                        
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <img src="https://ui-avatars.com/api/?name=Admin&background=4CAF50&color=fff&size=32" 
+                                     class="rounded-circle me-2" alt="Admin">
+                                <span id="adminName">এডমিন</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>প্রোফাইল</a>
+                                <a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>সেটিংস</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item text-danger" href="#" onclick="logout()">
+                                    <i class="fas fa-sign-out-alt me-2"></i>লগআউট
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="container-fluid p-4" id="pageContent">
+                <!-- Dashboard will load here by default -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Product Modal -->
+    <div class="modal fade" id="addProductModal" tabindex="-1">
+        <div class="modal-dialog modal-lg-custom">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">নতুন পণ্য যোগ করুন</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="productForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">পণ্যের নাম*</label>
+                                    <input type="text" class="form-control" id="productName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">SKU*</label>
+                                    <input type="text" class="form-control" id="productSKU" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">ক্যাটাগরি*</label>
+                                    <select class="form-select" id="productCategory" required>
+                                        <option value="">সিলেক্ট করুন</option>
+                                        <option value="mobile">মোবাইল</option>
+                                        <option value="electronics">ইলেক্ট্রনিক্স</option>
+                                        <option value="clothing">পোশাক</option>
+                                        <option value="groceries">গ্রোসারি</option>
+                                        <option value="books">বই</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">ক্রয়মূল্য*</label>
+                                    <input type="number" class="form-control" id="productCost" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">বিক্রয়মূল্য*</label>
+                                    <input type="number" class="form-control" id="productPrice" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">পরিমাণ*</label>
+                                    <input type="number" class="form-control" id="productQuantity" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">ছবি URL</label>
+                                    <input type="text" class="form-control" id="productImage" 
+                                           placeholder="https://example.com/image.jpg">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">বর্ণনা</label>
+                                    <textarea class="form-control" id="productDescription" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <small class="text-muted">* আবশ্যক ফিল্ড</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">বাতিল</button>
+                    <button type="button" class="btn btn-cmf" onclick="saveProduct()">সেভ করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Order Modal -->
+    <div class="modal fade" id="addOrderModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">নতুন অর্ডার</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="orderForm">
+                        <div class="mb-3">
+                            <label class="form-label">গ্রাহকের নাম*</label>
+                            <input type="text" class="form-control" id="customerName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">ফোন নম্বর*</label>
+                            <input type="text" class="form-control" id="customerPhone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">ঠিকানা*</label>
+                            <textarea class="form-control" id="customerAddress" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">পণ্য সিলেক্ট করুন</label>
+                            <select class="form-select" id="orderProduct">
+                                <option value="">সিলেক্ট করুন</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">পরিমাণ*</label>
+                            <input type="number" class="form-control" id="orderQuantity" value="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">পেমেন্ট মেথড</label>
+                            <select class="form-select" id="paymentMethod">
+                                <option value="cash">ক্যাশ অন ডেলিভারি</option>
+                                <option value="bkash">bKash</option>
+                                <option value="nagad">Nagad</option>
+                                <option value="card">কার্ড</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">বাতিল</button>
+                    <button type="button" class="btn btn-cmf" onclick="saveOrder()">অর্ডার কনফার্ম</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // ==================== DATA STORAGE ====================
+        let products = JSON.parse(localStorage.getItem('cmf_products')) || [
+            {
+                id: 1,
+                name: "স্যামসাং গ্যালাক্সি S23",
+                sku: "MOB-001",
+                category: "mobile",
+                price: 85000,
+                cost: 75000,
+                quantity: 15,
+                image: "https://images.samsung.com/is/image/samsung/p6pim/bd/2302/gallery/bd-galaxy-s23-s911-sm-s911bzadeub-thumb-534852511"
+            },
+            {
+                id: 2,
+                name: "আইফোন 14",
+                sku: "MOB-002",
+                category: "mobile",
+                price: 120000,
+                cost: 110000,
+                quantity: 8,
+                image: "https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/iphone-14-pro-model-unselect-gallery-2-202209_GEO_US"
+            }
+        ];
+
+        let orders = JSON.parse(localStorage.getItem('cmf_orders')) || [
+            {
+                id: 1,
+                orderId: "ORD-001",
+                customerName: "রহিম আহমেদ",
+                phone: "01712345678",
+                products: ["স্যামসাং গ্যালাক্সি S23"],
+                total: 85000,
+                status: "delivered",
+                date: "2024-01-15"
+            }
+        ];
+
+        let customers = JSON.parse(localStorage.getItem('cmf_customers')) || [
+            { id: 1, name: "রহিম আহমেদ", phone: "01712345678", email: "rahim@email.com", totalOrders: 5, totalSpent: 245000 }
+        ];
+
+        // ==================== AUTHENTICATION ====================
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Default credentials
+            if ((username === 'admin' && password === '12345') || 
+                (username === 'cmf' && password === 'dokan')) {
+                localStorage.setItem('cmf_loggedIn', 'true');
+                localStorage.setItem('cmf_adminName', username === 'admin' ? 'এডমিন' : 'CMF Manager');
+                showAdminPanel();
+            } else {
+                alert('❌ ভুল ইউজারনেম বা পাসওয়ার্ড! ট্রাই করুন: admin / 12345');
+            }
+        });
+
+        function showAdminPanel() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            document.getElementById('adminName').textContent = localStorage.getItem('cmf_adminName') || 'এডমিন';
+            showDashboard();
+        }
+
+        function logout() {
+            if (confirm('আপনি কি লগআউট করতে চান?')) {
+                localStorage.removeItem('cmf_loggedIn');
+                document.getElementById('adminPanel').style.display = 'none';
+                document.getElementById('loginPage').style.display = 'flex';
+                document.getElementById('loginForm').reset();
+            }
+        }
+
+        // Check if already logged in
+        if (localStorage.getItem('cmf_loggedIn') === 'true') {
+            showAdminPanel();
+        }
+
+        // ==================== SIDEBAR FUNCTIONS ====================
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        // ==================== PAGE NAVIGATION ====================
+        function showDashboard() {
+            updateActiveNav('dashboard');
+            document.getElementById('pageContent').innerHTML = `
+                <h3 class="mb-4"><i class="fas fa-tachometer-alt me-2"></i>ড্যাশবোর্ড</h3>
+                
+                <!-- Stats Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted">মোট বিক্রয়</h6>
+                                    <h3 class="fw-bold">৳${calculateTotalSales().toLocaleString('bn-BD')}</h3>
+                                    <small class="text-success"><i class="fas fa-arrow-up"></i> 12% গত মাসের তুলনায়</small>
+                                </div>
+                                <div class="stat-icon bg-success bg-opacity-10 text-success">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted">মোট অর্ডার</h6>
+                                    <h3 class="fw-bold">${orders.length}</h3>
+                                    <small class="text-success"><i class="fas fa-arrow-up"></i> 8% বৃদ্ধি</small>
+                                </div>
+                                <div class="stat-icon bg-info bg-opacity-10 text-info">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted">মোট পণ্য</h6>
+                                    <h3 class="fw-bold">${products.length}</h3>
+                                    <small>${getLowStockCount()} টি কম স্টক</small>
+                                </div>
+                                <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted">মোট গ্রাহক</h6>
+                                    <h3 class="fw-bold">${customers.length}</h3>
+                                    <small class="text-success"><i class="fas fa-user-plus"></i> ৫ নতুন</small>
+                                </div>
+                                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Orders -->
+                <div class="table-container mb-4">
+                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">সাম্প্রতিক অর্ডার</h5>
+                        <button class="btn btn-sm btn-cmf" onclick="showOrders()">
+                            <i class="fas fa-eye me-1"></i>সব দেখুন
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>অর্ডার আইডি</th>
+                                    <th>গ্রাহক</th>
+                                    <th>পরিমাণ</th>
+                                    <th>স্ট্যাটাস</th>
+                                    <th>তারিখ</th>
+                                    <th>একশন</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${orders.slice(0, 5).map(order => `
+                                    <tr>
+                                        <td>${order.orderId}</td>
+                                        <td>${order.customerName}</td>
+                                        <td>৳${order.total.toLocaleString('bn-BD')}</td>
+                                        <td><span class="badge bg-${getStatusColor(order.status)}">${getStatusText(order.status)}</span></td>
+                                        <td>${order.date}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="viewOrder(${order.id})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Low Stock Products -->
+                <div class="table-container">
+                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">কম স্টক পণ্য</h5>
+                        <button class="btn btn-sm btn-danger" onclick="showInventory()">
+                            <i class="fas fa-exclamation-triangle me-1"></i>স্টক যোগ করুন
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>পণ্য</th>
+                                    <th>SKU</th>
+                                    <th>বর্তমান স্টক</th>
+                                    <th>নিম্ন স্টক লিমিট</th>
+                                    <th>একশন</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${products.filter(p => p.quantity < 10).map(product => `
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img src="${product.image || 'https://via.placeholder.com/60'}" 
+                                                     class="product-image me-3">
+                                                <div>
+                                                    <strong>${product.name}</strong><br>
+                                                    <small class="text-muted">৳${product.price.toLocaleString('bn-BD')}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>${product.sku}</td>
+                                        <td>
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-danger" style="width: ${(product.quantity/20)*100}%"></div>
+                                            </div>
+                                            <small>${product.quantity} পিস</small>
+                                        </td>
+                                        <td>10 পিস</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-success" onclick="addStock(${product.id})">
+                                                <i class="fas fa-plus"></i> স্টক
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showProducts() {
+            updateActiveNav('products');
+            document.getElementById('pageContent').innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3><i class="fas fa-box me-2"></i>পণ্য ব্যবস্থাপনা</h3>
+                    <button class="btn btn-cmf" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                        <i class="fas fa-plus me-2"></i>নতুন পণ্য যোগ করুন
+                    </button>
+                </div>
+                
+                <!-- Product Filter -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="productSearch" 
+                                   placeholder="পণ্য খুঁজুন..." onkeyup="filterProducts()">
+                            <button class="btn btn-outline-secondary" type="button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" onchange="filterByCategory(this.value)">
+                            <option value="">সব ক্যাটাগরি</option>
+                            <option value="mobile">মোবাইল</option>
+                            <option value="electronics">ইলেক্ট্রনিক্স</option>
+                            <option value="clothing">পোশাক</option>
+                            <option value="groceries">গ্রোসারি</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Products Table -->
+                <div class="table-container">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="60">ছবি</th>
+                                    <th>পণ্যের নাম</th>
+                                    <th>SKU</th>
+                                    <th>ক্যাটাগরি</th>
+                                    <th>ক্রয়মূল্য</th>
+                                    <th>বিক্রয়মূল্য</th>
+                                    <th>স্টক</th>
+                                    <th>স্ট্যাটাস</th>
+                                    <th>একশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                ${products.map(product => `
+                                    <tr id="product-${product.id}">
+                                        <td>
+                                            <img src="${product.image || 'https://via.placeholder.com/50'}" 
+                                                 class="product-image">
+                                        </td>
+                                        <td>
+                                            <strong>${product.name}</strong><br>
+                                            <small class="text-muted">${product.description || ''}</small>
+                                        </td>
+                                        <td><code>${product.sku}</code></td>
+                                        <td><span class="badge bg-info">${product.category}</span></td>
+                                        <td>৳${product.cost.toLocaleString('bn-BD')}</td>
+                                        <td><strong class="text-success">৳${product.price.toLocaleString('bn-BD')}</strong></td>
+                                        <td>
+                                            <span class="badge bg-${product.quantity > 10 ? 'success' : 'danger'}">
+                                                ${product.quantity} পিস
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-${product.quantity > 0 ? 'success' : 'danger'}">
+                                                ${product.quantity > 0 ? 'স্টক আছে' : 'স্টক শেষ'}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1" onclick="editProduct(${product.id})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${product.id})">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mt-3 text-muted">
+                    মোট ${products.length} টি পণ্য পাওয়া গেছে
+                </div>
+            `;
+        }
+
+        function showOrders() {
+            updateActiveNav('orders');
+            document.getElementById('pageContent').innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3><i class="fas fa-shopping-cart me-2"></i>অর্ডার ব্যবস্থাপনা</h3>
+                    <button class="btn btn-cmf" data-bs-toggle="modal" data-bs-target="#addOrderModal">
+                        <i class="fas fa-plus me-2"></i>নতুন অর্ডার
+                    </button>
+                </div>
+                
+                <!-- Orders Table -->
+                <div class="table-container">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>অর্ডার আইডি</th>
+                                    <th>গ্রাহক</th>
+                                    <th>যোগাযোগ</th>
+                                    <th>পণ্য</th>
+                                    <th>টাকার পরিমাণ</th>
+                                    <th>স্ট্যাটাস</th>
+                                    <th>তারিখ</th>
+                                    <th>একশন</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${orders.map(order => `
+                                    <tr>
+                                        <td><strong>${order.orderId}</strong></td>
+                                        <td>${order.customerName}</td>
+                                        <td>${order.phone}</td>
+                                        <td>
+                                            <small>${order.products.join(', ')}</small>
+                                        </td>
+                                        <td><strong class="text-success">৳${order.total.toLocaleString('bn-BD')}</strong></td>
+                                        <td>
+                                            <select class="form-select form-select-sm" onchange="updateOrderStatus(${order.id}, this.value)" 
+                                                    style="width: 120px;">
+                                                <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>পেন্ডিং</option>
+                                                <option value="confirmed" ${order.status === 'confirmed' ? 'selected' : ''}>কনফার্ম</option>
+                                                <option value="processing" ${order.status === 'processing' ? 'selected' : ''}>প্রসেসিং</option>
+                                                <option value="shipped" ${order.status === 'shipped' ? 'selected' : ''}>শিপড</option>
+                                                <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>ডেলিভার্ড</option>
+                                                <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>ক্যান্সেল</option>
+                                            </select>
+                                        </td>
+                                        <td>${order.date}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1" onclick="viewOrder(${order.id})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="deleteOrder(${order.id})">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showCustomers() {
+            updateActiveNav('customers');
+            document.getElementById('pageContent').innerHTML = `
+                <h3 class="mb-4"><i class="fas fa-users me-2"></i>গ্রাহক ব্যবস্থাপনা</h3>
+                
+                <div class="table-container">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>নাম</th>
+                                    <th>ইমেইল</th>
+                                    <th>ফোন</th>
+                                    <th>মোট অর্ডার</th>
+                                    <th>মোট খরচ</th>
+                                    <th>শেষ অর্ডার</th>
+                                    <th>একশন</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${customers.map(customer => `
+                                    <tr>
+                                        <td>
+                                            <strong>${customer.name}</strong><br>
+                                            <small class="text-muted">গ্রাহক আইডি: CUST-${customer.id.toString().padStart(3, '0')}</small>
+                                        </td>
+                                        <td>${customer.email}</td>
+                                        <td>${customer.phone}</td>
+                                        <td><span class="badge bg-primary">${customer.totalOrders}</span></td>
+                                        <td>৳${customer.totalSpent.toLocaleString('bn-BD')}</td>
+                                        <td>${customer.lastOrder || 'N/A'}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary me-1">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showInventory() {
+            updateActiveNav('inventory');
+            document.getElementById('pageContent').innerHTML = `
+                <h3 class="mb-4"><i class="fas fa-warehouse me-2"></i>স্টক ব্যবস্থাপনা</h3>
+                
+                <!-- Stock Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h6 class="text-muted">মোট পণ্য</h6>
+                            <h3>${products.length}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h6 class="text-muted">মোট ইনভেন্টরি মূল্য</h6>
+                            <h3>৳${calculateInventoryValue().toLocaleString('bn-BD')}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h6 class="text-muted">কম স্টক</h6>
+                            <h3 class="text-danger">${getLowStockCount()}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h6 class="text-muted">স্টক আউট</h6>
+                            <h3 class="text-warning">${getOutOfStockCount()}</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Inventory Table -->
+                <div class="table-container">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>পণ্য</th>
+                                    <th>SKU</th>
+                                    <th>বর্তমান স্টক</th>
+                                    <th>ইনভেন্টরি মূল্য</th>
+                                    <th>নিম্ন স্টক লিমিট</th>
+                                    <th>স্টক যোগ করুন</th>
+                                    <th>একশন</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${products.map(product => `
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img src="${product.image || 'https://via.placeholder.com/50'}" 
+                                                     class="product-image me-3">
+                                                <div>
+                                                    <strong>${product.name}</strong><br>
+                                                    <small>৳${product.price.toLocaleString('bn-BD')}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><code>${product.sku}</code></td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                                    <div class="progress-bar bg-${product.quantity > 10 ? 'success' : product.quantity > 0 ? 'warning' : 'danger'}" 
+                                                         style="width: ${Math.min((product.quantity/50)*100, 100)}%"></div>
+                                                </div>
+                                                <span>${product.quantity}</span>
+                                            </div>
+                                        </td>
+                                        <td>৳${(product.cost * product.quantity).toLocaleString('bn-BD')}</td>
+                                        <td>10</td>
+                                        <td>
+                                            <div class="input-group input-group-sm" style="width: 150px;">
+                                                <input type="number" id="stockInput-${product.id}" 
+                                                       class="form-control" placeholder="পরিমাণ" min="1" value="10">
+                                                <button class="btn btn-success" onclick="updateStock(${product.id})">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${product.id})">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showReports() {
+            updateActiveNav('reports');
+            document.getElementById('pageContent').innerHTML = `
+                <h3 class="mb-4"><i class="fas fa-chart-bar me-2"></i>রিপোর্টস</h3>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="table-container p-4">
+                            <h5>বিক্রয় সারাংশ</h5>
+                            <canvas id="salesChart" height="200"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="table-container p-4">
+                            <h5>ক্যাটাগরি অনুযায়ী</h5>
+                            <canvas id="categoryChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="table-container">
+                            <h5 class="p-3 mb-0">ডেটাইলড রিপোর্ট</h5>
+                            <div class="p-3">
+                                <div class="row mb-3">
+                                    <div class="col-md-3">
+                                        <label>তারিখ থেকে</label>
+                                        <input type="date" class="form-control">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label>তারিখ পর্যন্ত</label>
+                                        <input type="date" class="form-control">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label>রিপোর্ট টাইপ</label>
+                                        <select class="form-select">
+                                            <option>বিক্রয় রিপোর্ট</option>
+                                            <option>স্টক রিপোর্ট</option>
+                                            <option>গ্রাহক রিপোর্ট</option>
+                                            <option>লাভ-লোকসান রিপোর্ট</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 d-flex align-items-end">
+                                        <button class="btn btn-cmf w-100">
+                                            <i class="fas fa-download me-2"></i>রিপোর্ট ডাউনলোড
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>তারিখ</th>
+                                            <th>অর্ডার সংখ্যা</th>
+                                            <th>মোট বিক্রয়</th>
+                                            <th>লাভ</th>
+                                            <th>গড় অর্ডার মান</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>আজ</td>
+                                            <td>12</td>
+                                            <td>৳45,200</td>
+                                            <td class="text-success">৳9,040</td>
+                                            <td>৳3,767</td>
+                                        </tr>
+                                        <tr>
+                                            <td>গত ৭ দিন</td>
+                                            <td>85</td>
+                                            <td>৳3,25,000</td>
+                                            <td class="text-success">৳65,000</td>
+                                            <td>৳3,824</td>
+                                        </tr>
+                                        <tr>
+                                            <td>গত ৩০ দিন</td>
+                                            <td>320</td>
+                                            <td>৳12,45,000</td>
+                                            <td class="text-success">৳2,49,000</td>
+                                            <td>৳3,891</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Initialize Charts
+            setTimeout(() => {
+                initCharts();
+            }, 100);
+        }
+
+        function showSettings() {
+            updateActiveNav('settings');
+            document.getElementById('pageContent').innerHTML = `
+                <h3 class="mb-4"><i class="fas fa-cog me-2"></i>সিস্টেম সেটিংস</h3>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="table-container p-4">
+                            <h5>স্টোর সেটিংস</h5>
+                            <form id="storeSettings">
+                                <div class="mb-3">
+                                    <label class="form-label">স্টোর নাম</label>
+                                    <input type="text" class="form-control" value="CMF Dokan">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">স্টোর ঠিকানা</label>
+                                    <textarea class="form-control" rows="2">ঢাকা, বাংলাদেশ</textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">ফোন নম্বর</label>
+                                    <input type="text" class="form-control" value="01712345678">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">ইমেইল</label>
+                                    <input type="email" class="form-control" value="info@cmfdokan.com">
+                                </div>
+                                <button type="submit" class="btn btn-cmf">সেভ করুন</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="table-container p-4">
+                            <h5>ব্যবহারকারী ব্যবস্থাপনা</h5>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>নাম</th>
+                                        <th>ইমেইল</th>
+                                        <th>রোল</th>
+                                        <th>একশন</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>এডমিন</td>
+                                        <td>admin@cmf.com</td>
+                                        <td><span class="badge bg-success">অ্যাডমিন</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>ম্যানেজার</td>
+                                        <td>manager@cmf.com</td>
+                                        <td><span class="badge bg-info">ম্যানেজার</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button class="btn btn-cmf mt-2">
+                                <i class="fas fa-plus me-2"></i>নতুন ব্যবহারকারী
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container p-4 mt-4">
+                    <h5>ডেটা ব্যাকআপ</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="alert alert-info">
+                                <i class="fas fa-database me-2"></i>
+                                <strong>ডেটা ব্যাকআপ</strong>
+                                <p class="mb-2 mt-2">বর্তমানে ${localStorage.length} আইটেম লোকাল স্টোরেজে সেভ আছে</p>
+                                <button class="btn btn-outline-primary btn-sm" onclick="exportData()">
+                                    <i class="fas fa-download me-1"></i>সমস্ত ডেটা ডাউনলোড
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>ডেটা রিস্টোর</strong>
+                                <div class="mt-2">
+                                    <input type="file" class="form-control" id="dataFile" accept=".json">
+                                    <button class="btn btn-outline-warning btn-sm mt-2" onclick="importData()">
+                                        <i class="fas fa-upload me-1"></i>ডেটা রিস্টোর
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== HELPER FUNCTIONS ====================
+        function updateActiveNav(page) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`[onclick="show${page.charAt(0).toUpperCase() + page.slice(1)}()"]`).classList.add('active');
+        }
+
+        function calculateTotalSales() {
+            return orders.reduce((sum, order) => sum + order.total, 0);
+        }
+
+        function getLowStockCount() {
+            return products.filter(p => p.quantity < 10 && p.quantity > 0).length;
+        }
+
+        function getOutOfStockCount() {
+            return products.filter(p => p.quantity === 0).length;
+        }
+
+        function calculateInventoryValue() {
+            return products.reduce((sum, product) => sum + (product.cost * product.quantity), 0);
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                pending: 'warning',
+                confirmed: 'info',
+                processing: 'primary',
+                shipped: 'secondary',
+                delivered: 'success',
+                cancelled: 'danger'
+            };
+            return colors[status] || 'secondary';
+        }
+
+        function getStatusText(status) {
+            const texts = {
+                pending: 'পেন্ডিং',
+                confirmed: 'কনফার্ম',
+                processing: 'প্রসেসিং',
+                shipped: 'শিপড',
+                delivered: 'ডেলিভার্ড',
+                cancelled: 'ক্যান্সেল'
+            };
+            return texts[status] || status;
+        }
+
+        // ==================== PRODUCT FUNCTIONS ====================
+        function saveProduct() {
+            const name = document.getElementById('productName').value;
+            const sku = document.getElementById('productSKU').value;
+            const category = document.getElementById('productCategory').value;
+            const cost = parseFloat(document.getElementById('productCost').value);
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const quantity = parseInt(document.getElementById('productQuantity').value);
+            const image = document.getElementById('productImage').value;
+            const description = document.getElementById('productDescription').value;
+            
+            const newProduct = {
+                id: products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1,
+                name,
+                sku,
+                category,
+                cost,
+                price,
+                quantity,
+                image: image || 'https://via.placeholder.com/150',
+                description
+            };
+            
+            products.push(newProduct);
+            saveToLocalStorage();
+            
+            // Close modal and refresh
+            bootstrap.Modal.getInstance(document.getElementById('addProductModal')).hide();
+            showProducts();
+            
+            alert('✅ পণ্য সফলভাবে সংরক্ষিত হয়েছে!');
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productSKU').value = product.sku;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productCost').value = product.cost;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productQuantity').value = product.quantity;
+            document.getElementById('productImage').value = product.image;
+            document.getElementById('productDescription').value = product.description;
+            
+            // Change modal title and button
+            document.querySelector('#addProductModal .modal-title').textContent = 'পণ্য এডিট করুন';
+            document.querySelector('#addProductModal .btn-cmf').textContent = 'আপডেট করুন';
+            document.querySelector('#addProductModal .btn-cmf').onclick = () => updateProduct(id);
+            
+            // Show modal
+            new bootstrap.Modal(document.getElementById('addProductModal')).show();
+        }
+
+        function updateProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            
+            product.name = document.getElementById('productName').value;
+            product.sku = document.getElementById('productSKU').value;
+            product.category = document.getElementById('productCategory').value;
+            product.cost = parseFloat(document.getElementById('productCost').value);
+            product.price = parseFloat(document.getElementById('productPrice').value);
+            product.quantity = parseInt(document.getElementById('productQuantity').value);
+            product.image = document.getElementById('productImage').value;
+            product.description = document.getElementById('productDescription').value;
+            
+            saveToLocalStorage();
+            bootstrap.Modal.getInstance(document.getElementById('addProductModal')).hide();
+            showProducts();
+            
+            alert('✅ পণ্য আপডেট সম্পন্ন!');
+        }
+
+        function deleteProduct(id) {
+            if (confirm('আপনি কি নিশ্চিত এই পণ্য ডিলিট করতে চান?')) {
+                products = products.filter(p => p.id !== id);
+                saveToLocalStorage();
+                showProducts();
+                alert('🗑️ পণ্য ডিলিট সম্পন্ন!');
+            }
+        }
+
+        function addStock(id) {
+            const quantity = prompt('কত পিস স্টক যোগ করতে চান?', '10');
+            if (quantity && !isNaN(quantity)) {
+                const product = products.find(p => p.id === id);
+                if (product) {
+                    product.quantity += parseInt(quantity);
+                    saveToLocalStorage();
+                    showDashboard();
+                    alert(`✅ ${quantity} পিস স্টক যোগ করা হয়েছে!`);
+                }
+            }
+        }
+
+        function updateStock(id) {
+            const input = document.getElementById(`stockInput-${id}`);
+            const quantity = parseInt(input.value);
+            if (quantity > 0) {
+                const product = products.find(p => p.id === id);
+                if (product) {
+                    product.quantity += quantity;
+                    saveToLocalStorage();
+                    showInventory();
+                    alert(`✅ ${quantity} পিস স্টক যোগ করা হয়েছে!`);
+                }
+            } else {
+                alert('❌ সঠিক পরিমাণ লিখুন!');
+            }
+        }
+
+        function filterProducts() {
+            const search = document.getElementById('productSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#productsTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(search) ? '' : 'none';
+            });
+        }
+
+        function filterByCategory(category) {
+            const rows = document.querySelectorAll('#productsTableBody tr');
+            
+            rows.forEach(row => {
+                const rowCategory = row.querySelector('td:nth-child(4)').textContent.toLowerCase();
+                row.style.display = (!category || rowCategory.includes(category)) ? '' : 'none';
+            });
+        }
+
+        // ==================== ORDER FUNCTIONS ====================
+        function saveOrder() {
+            const customerName = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            const address = document.getElementById('customerAddress').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            
+            // Create new order
+            const newOrder = {
+                id: orders.length > 0 ? Math.max(...orders.map(o => o.id)) + 1 : 1,
+                orderId: `ORD-${(orders.length + 1).toString().padStart(3, '0')}`,
+                customerName,
+                phone,
+                products: ['Sample Product'],
+                total: 85000,
+                status: 'pending',
+                date: new Date().toISOString().split('T')[0]
+            };
+            
+            orders.push(newOrder);
+            saveToLocalStorage();
+            
+            // Close modal
+            bootstrap.Modal.getInstance(document.getElementById('addOrderModal')).hide();
+            showOrders();
+            
+            alert('✅ অর্ডার সফলভাবে যোগ হয়েছে!');
+        }
+
+        function updateOrderStatus(id, status) {
+            const order = orders.find(o => o.id === id);
+            if (order) {
+                order.status = status;
+                saveToLocalStorage();
+                alert(`✅ অর্ডার স্ট্যাটাস ${getStatusText(status)} তে আপডেট করা হয়েছে`);
+            }
+        }
+
+        function viewOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+            
+            alert(`অর্ডার বিবরণ:\n\nআইডি: ${order.orderId}\nগ্রাহক: ${order.customerName}\nপরিমাণ: ৳${order.total}\nস্ট্যাটাস: ${getStatusText(order.status)}\nতারিখ: ${order.date}`);
+        }
+
+        function deleteOrder(id) {
+            if (confirm('আপনি কি নিশ্চিত এই অর্ডার ডিলিট করতে চান?')) {
+                orders = orders.filter(o => o.id !== id);
+                saveToLocalStorage();
+                showOrders();
+                alert('🗑️ অর্ডার ডিলিট সম্পন্ন!');
+            }
+        }
+
+        // ==================== DATA MANAGEMENT ====================
+        function saveToLocalStorage() {
+            localStorage.setItem('cmf_products', JSON.stringify(products));
+            localStorage.setItem('cmf_orders', JSON.stringify(orders));
+            localStorage.setItem('cmf_customers', JSON.stringify(customers));
+        }
+
+        function exportData() {
+            const data = {
+                products,
+                orders,
+                customers,
+                exportedAt: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cmf-dokan-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('✅ সমস্ত ডেটা ডাউনলোড সম্পন্ন!');
+        }
+
+        function importData() {
+            const fileInput = document.getElementById('dataFile');
+            if (!fileInput.files.length) {
+                alert('❌ প্রথমে একটি JSON ফাইল সিলেক্ট করুন!');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.products && data.orders && data.customers) {
+                        if (confirm('আপনি কি নিশ্চিত সমস্ত ডেটা রিস্টোর করতে চান? বর্তমান ডেটা মুছে যাবে!')) {
+                            products = data.products;
+                            orders = data.orders;
+                            customers = data.customers;
+                            saveToLocalStorage();
+                            showDashboard();
+                            alert('✅ ডেটা রিস্টোর সম্পন্ন! পেজ রিফ্রেশ হচ্ছে...');
+                        }
+                    } else {
+                        alert('❌ ভুল ফাইল ফরমেট! সঠিক ব্যাকআপ ফাইল ব্যবহার করুন।');
+                    }
+                } catch (err) {
+                    alert('❌ ফাইল পড়তে সমস্যা! ভুল JSON ফরমেট।');
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // ==================== INITIALIZATION ====================
+        function initCharts() {
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন'],
+                    datasets: [{
+                        label: 'বিক্রয় (হাজার টাকা)',
+                        data: [40, 30, 50, 45, 60, 55],
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+
+            // Category Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['মোবাইল', 'ইলেক্ট্রনিক্স', 'পোশাক', 'গ্রোসারি', 'অন্যান্য'],
+                    datasets: [{
+                        data: [35, 25, 20, 15, 5],
+                        backgroundColor: [
+                            '#4CAF50',
+                            '#2196F3',
+                            '#FF9800',
+                            '#9C27B0',
+                            '#607D8B'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Fill product dropdown in order modal
+            const productSelect = document.getElementById('orderProduct');
+            if (productSelect) {
+                products.forEach(product => {
+                    const option = document.createElement('option');
+                    option.value = product.id;
+                    option.textContent = `${product.name} - ৳${product.price}`;
+                    productSelect.appendChild(option);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
